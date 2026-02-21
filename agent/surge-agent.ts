@@ -257,7 +257,7 @@ async function cmdPost() {
   const success = await postToMoltbook(top, brief);
 
   if (success) {
-    console.log("\n✅ Cycle complete. Posted to Moltbook r/aitools.");
+    console.log("\n✅ Cycle complete. Posted to Moltbook r/lablab.");
   } else {
     console.log("\n⚠️  Analysis done but Moltbook post failed.");
   }
