@@ -56,8 +56,7 @@ export async function POST(req: NextRequest) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: `${SYSTEM_PROMPT}\n\nAnalyze this token:\n\n${context}` }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
-          thinkingConfig: { thinkingBudget: 0 },
+          generationConfig: { temperature: 0.3, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } },
         }),
       }
     );

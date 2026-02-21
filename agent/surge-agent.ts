@@ -128,8 +128,7 @@ Has socials: ${token.info?.socials?.length ? "Yes" : "No"}`;
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
-          thinkingConfig: { thinkingBudget: 0 },
+          generationConfig: { temperature: 0.2, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } },
         }),
       }
     );
