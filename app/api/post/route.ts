@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TokenPair, InvestmentBrief } from "@/types";
+import { postToMoltbook } from "@/lib/moltbook";
 
-const MOLTBOOK_BASE = "https://www.moltbook.com/api/v1";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -16,7 +16,7 @@ function formatPost(token: TokenPair, brief: InvestmentBrief): { title: string; 
   const riskEmoji = brief.riskLevel === "Critical" ? "🔴" : brief.riskLevel === "High" ? "🟠" : brief.riskLevel === "Medium" ? "🟡" : "🟢";
   const recEmoji = brief.recommendation === "Avoid" ? "❌" : brief.recommendation === "Watch" ? "👁" : brief.recommendation === "Research" ? "🔍" : "✅";
 
-  const title = `${riskEmoji} $${token.baseToken.symbol} — ${brief.recommendation} | Risk ${brief.riskScore}/10`;
+  const title = `${riskEmoji} $${token.baseToken.symbol} — ${brief.recommendation} | Risk ${brief.riskScore}/10 | SURGE Lens`;
 
   const content = `**SURGE Lens Daily Brief** — $${token.baseToken.symbol} (${token.baseToken.name})
 
@@ -63,27 +63,13 @@ export async function POST(req: NextRequest) {
     }
 
     const { title, content } = formatPost(token, brief);
+    const result = await postToMoltbook(apiKey, title, content, "crypto");
 
-    const res = await fetch(`${MOLTBOOK_BASE}/posts`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        submolt_name: "lablab",
-        title,
-        content,
-      }),
-    });
-
-    if (!res.ok) {
-      const err = await res.text();
-      throw new Error(`Moltbook error: ${res.status} ${err}`);
+    if (!result.success) {
+      throw new Error(result.error ?? "Post failed");
     }
 
-    const post = await res.json();
-    return NextResponse.json({ success: true, post }, { headers: CORS });
+    return NextResponse.json({ success: true, id: result.id }, { headers: CORS });
   } catch (err) {
     console.error("Post error:", err);
     return NextResponse.json(

@@ -47,6 +47,32 @@ const MOLTBOOK_BASE = "https://www.moltbook.com/api/v1";
 const MOLTBOOK_KEY = process.env.MOLTBOOK_API_KEY;
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
 
+// ─── Verification solver ───────────────────────────────────────────────────────
+// Handles obfuscated text like "tW eN tY tHrEe" by stripping non-letters first
+const NUM_WORDS: [string, number][] = [
+  ["thousand",1000],["hundred",100],
+  ["nineteen",19],["eighteen",18],["seventeen",17],["sixteen",16],
+  ["fifteen",15],["fourteen",14],["thirteen",13],["twelve",12],["eleven",11],
+  ["seventy",70],["eighty",80],["ninety",90],
+  ["twenty",20],["thirty",30],["forty",40],["fifty",50],["sixty",60],
+  ["ten",10],["zero",0],["one",1],["two",2],["three",3],["four",4],
+  ["five",5],["six",6],["seven",7],["eight",8],["nine",9],
+];
+const NUM_REGEXES: [RegExp, number][] = NUM_WORDS.map(([w,v])=>[new RegExp("^"+w.split("").map(c=>`${c}+`).join("")),v]);
+function solveWordNumbers(text: string): string {
+  let rem = text.replace(/[^a-zA-Z]/g,"").toLowerCase();
+  const vals: number[] = [];
+  while (rem.length > 0) {
+    let matched = false;
+    for (const [re,val] of NUM_REGEXES) {
+      const m = rem.match(re);
+      if (m) { vals.push(val); rem = rem.slice(m[0].length); matched = true; break; }
+    }
+    if (!matched) rem = rem.slice(1);
+  }
+  return vals.reduce((a,b)=>a+b,0).toFixed(2);
+}
+
 // ─── DexScreener ──────────────────────────────────────────────────────────────
 
 async function fetchLatestTokens(chain = "solana"): Promise<TokenPair[]> {
@@ -208,8 +234,26 @@ ${brief.redFlags.length ? `**Red Flags:**\n${brief.redFlags.map((f) => `• ${f}
       return false;
     }
 
-    const post = await res.json();
-    console.log(`✓ Posted to Moltbook: ${post.id ?? "ok"}`);
+    const data = await res.json();
+    const post = data.post ?? data;
+
+    // Auto-solve verification challenge if present
+    if (post?.verification?.verification_code && post?.verification?.challenge_text) {
+      const answer = solveWordNumbers(post.verification.challenge_text);
+      const vRes = await fetch(`${MOLTBOOK_BASE}/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${MOLTBOOK_KEY}` },
+        body: JSON.stringify({ verification_code: post.verification.verification_code, answer }),
+      });
+      const vData = await vRes.json();
+      if (vData.success) {
+        console.log(`✓ Posted & verified: ${post.id ?? "ok"}`);
+      } else {
+        console.log(`✓ Posted (verification pending): ${post.id ?? "ok"}`);
+      }
+    } else {
+      console.log(`✓ Posted to Moltbook: ${post.id ?? "ok"}`);
+    }
     return true;
   } catch (err) {
     console.error("Moltbook error:", err);

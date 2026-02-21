@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { TokenPair, InvestmentBrief } from "@/types";
+import { postToMoltbook as moltPost } from "@/lib/moltbook";
 
 const DSC = "https://api.dexscreener.com";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
-const MOLTBOOK_BASE = "https://www.moltbook.com/api/v1";
 
 const SYSTEM_PROMPT = `You are SURGE Lens, a crypto analyst. Analyze new token launches honestly and briefly.
 Return ONLY valid JSON, no extra text:
@@ -91,7 +91,7 @@ Has socials: ${token.info?.socials?.length ? "Yes" : "No"}`;
   }
 }
 
-async function postToMoltbook(token: TokenPair, brief: InvestmentBrief): Promise<string | null> {
+async function buildAndPost(token: TokenPair, brief: InvestmentBrief): Promise<string | null> {
   const key = process.env.MOLTBOOK_API_KEY;
   if (!key) return null;
 
@@ -127,18 +127,8 @@ ${brief.redFlags.length ? `**Red Flags:**\n${brief.redFlags.map((f) => `• ${f}
 *Autonomous analysis by SURGE Lens AI Agent | surgelens.vercel.app*
 #SURGE #DeFi #AI #SURGELens #TokenAnalysis`;
 
-  try {
-    const res = await fetch(`${MOLTBOOK_BASE}/posts`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ submolt_name: "lablab", title, content }),
-    });
-    if (!res.ok) return null;
-    const post = await res.json();
-    return post.id ?? "ok";
-  } catch {
-    return null;
-  }
+  const result = await moltPost(key, title, content, "crypto");
+  return result.success ? (result.id ?? "ok") : null;
 }
 
 // Vercel cron handler — runs every hour
@@ -155,7 +145,7 @@ export async function GET() {
     if (!brief) {
       results.solana = "analysis failed";
     } else {
-      const postId = await postToMoltbook(token, brief);
+      const postId = await buildAndPost(token, brief);
       results.solana = postId ? `posted: ${postId} — $${token.baseToken.symbol}` : "post failed";
     }
   }
