@@ -7,9 +7,9 @@ import AgentFeed from "@/components/AgentFeed";
 import { TokenPair } from "@/types";
 
 const CHAINS = [
-  { id: "solana", label: "Solana" },
-  { id: "base", label: "Base" },
-  { id: "ethereum", label: "Ethereum" },
+  { id: "solana",   label: "Solana",   dot: "#9945ff" },
+  { id: "base",     label: "Base",     dot: "#0052ff" },
+  { id: "ethereum", label: "Ethereum", dot: "#627eea" },
 ];
 
 export default function Home() {
@@ -48,76 +48,114 @@ export default function Home() {
   }
 
   const stats = {
-    total: tokens.length,
+    total:      tokens.length,
     highVolume: tokens.filter((t) => (t.volume?.h24 ?? 0) > 100000).length,
-    fresh: tokens.filter((t) => {
+    fresh:      tokens.filter((t) => {
       const age = t.pairCreatedAt ? (Date.now() - t.pairCreatedAt) / 3600000 : 999;
       return age < 6;
     }).length,
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8f7f4" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)", position: "relative", zIndex: 1 }}>
 
-      {/* Header */}
-      <header style={{ background: "#ffffff", borderBottom: "1px solid #e8e3dc", position: "sticky", top: 0, zIndex: 50 }}>
-        <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 24px", height: "56px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
+      {/* ── Header ─────────────────────────────────────────────── */}
+      <header style={{
+        background: "rgba(7,11,18,0.85)",
+        backdropFilter: "blur(12px)",
+        borderBottom: "1px solid var(--border)",
+        position: "sticky", top: 0, zIndex: 50,
+      }}>
+        <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 28px", height: "58px", display: "flex", alignItems: "center", gap: "20px" }}>
+
+          {/* Logo */}
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
-            <div style={{ width: "30px", height: "30px", borderRadius: "8px", background: "#0c0b0a", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Zap size={15} color="#f8f7f4" strokeWidth={2.5} />
+            <div className="animate-glow" style={{
+              width: "32px", height: "32px", borderRadius: "8px",
+              background: "linear-gradient(135deg,#f5a623 0%,#e8520a 100%)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 0 16px rgba(245,166,35,0.35)",
+            }}>
+              <Zap size={16} color="white" strokeWidth={2.5} />
             </div>
             <div>
-              <div style={{ fontWeight: 800, fontSize: "15px", letterSpacing: "-0.03em", color: "#0c0b0a", lineHeight: 1 }}>SURGE Lens</div>
-              <div style={{ fontSize: "10px", color: "#b8b2aa", letterSpacing: "0.04em", textTransform: "uppercase" }}>AI Token Intelligence</div>
+              <div style={{ fontWeight: 800, fontSize: "15px", letterSpacing: "-0.04em", color: "#f5a623", lineHeight: 1 }}>
+                SURGE <span style={{ color: "var(--ink)" }}>Lens</span>
+              </div>
+              <div style={{ fontSize: "9px", color: "var(--ink-3)", letterSpacing: "0.12em", textTransform: "uppercase" }}>
+                AI Token Intelligence
+              </div>
             </div>
           </div>
 
-          <form onSubmit={handleSearch} style={{ flex: 1, maxWidth: "420px" }}>
+          {/* Search */}
+          <form onSubmit={handleSearch} style={{ flex: 1, maxWidth: "480px" }}>
             <div style={{ position: "relative" }}>
-              <Search size={14} color="#b8b2aa" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
+              <Search size={13} color="var(--ink-3)" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
               <input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search token name or address…"
-                style={{ width: "100%", paddingLeft: "36px", paddingRight: "12px", height: "36px", fontSize: "13px", background: "#f8f7f4", border: "1px solid #e8e3dc", borderRadius: "8px", color: "#0c0b0a", fontFamily: "inherit", outline: "none" }}
+                style={{
+                  width: "100%", paddingLeft: "36px", paddingRight: "12px", height: "36px",
+                  fontSize: "13px", background: "var(--surface)", border: "1px solid var(--border)",
+                  borderRadius: "8px", color: "var(--ink)", fontFamily: "inherit", outline: "none",
+                  transition: "border-color 0.15s",
+                }}
+                onFocus={(e) => { e.target.style.borderColor = "var(--amber)"; e.target.style.boxShadow = "0 0 0 2px rgba(245,166,35,0.1)"; }}
+                onBlur={(e) => { e.target.style.borderColor = "var(--border)"; e.target.style.boxShadow = "none"; }}
               />
             </div>
           </form>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", flexShrink: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <div className="animate-pulse-dot" style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#1a6b3c" }} />
-              <span style={{ fontSize: "11px", color: "#7a756e" }}>
-                {lastUpdated ? `${lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Live"}
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "16px", flexShrink: 0 }}>
+            {/* Live indicator */}
+            <div style={{ display: "flex", alignItems: "center", gap: "7px" }}>
+              <div className="animate-pulse-dot" style={{ width: "7px", height: "7px", borderRadius: "50%", background: "var(--green)" }} />
+              <span className="mono" style={{ fontSize: "11px", color: "var(--ink-2)" }}>
+                {lastUpdated ? lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "LIVE"}
               </span>
             </div>
             <button onClick={() => fetchTokens(chain, query)}
-              style={{ width: "32px", height: "32px", borderRadius: "8px", border: "1px solid #e8e3dc", background: "white", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <RefreshCw size={13} color="#7a756e" className={loading ? "animate-spin" : ""} />
+              style={{ width: "32px", height: "32px", borderRadius: "7px", border: "1px solid var(--border)", background: "var(--surface)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "border-color 0.15s" }}
+              onMouseEnter={(e) => e.currentTarget.style.borderColor = "var(--border-2)"}
+              onMouseLeave={(e) => e.currentTarget.style.borderColor = "var(--border)"}
+            >
+              <RefreshCw size={13} color="var(--ink-2)" className={loading ? "animate-spin" : ""} />
             </button>
           </div>
         </div>
       </header>
 
-      <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "24px 24px 48px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: "24px", alignItems: "start" }}>
+      {/* ── Body ──────────────────────────────────────────────── */}
+      <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "28px 28px 64px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 308px", gap: "24px", alignItems: "start" }}>
 
-          {/* Main */}
+          {/* ─ Left column ─ */}
           <div>
-            {/* Stats */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "20px" }}>
+
+            {/* Stats bar */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "12px", marginBottom: "24px" }}>
               {[
-                { icon: Activity, label: "New Launches", value: stats.total, color: "#1a4a8f", bg: "#eef3fc" },
-                { icon: TrendingUp, label: "High Volume", value: stats.highVolume, color: "#1a6b3c", bg: "#eef7f2" },
-                { icon: Shield, label: "Under 6h Old", value: stats.fresh, color: "#8f6010", bg: "#fdf6e8" },
-              ].map(({ icon: Icon, label, value, color, bg }) => (
-                <div key={label} style={{ background: "white", border: "1px solid #e8e3dc", borderRadius: "10px", padding: "14px 16px", display: "flex", alignItems: "center", gap: "12px" }}>
-                  <div style={{ width: "34px", height: "34px", borderRadius: "8px", background: bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <Icon size={16} color={color} />
+                { icon: Activity,   label: "New Launches",  value: stats.total,      accent: "var(--blue)",   glow: "rgba(96,165,250,0.15)"  },
+                { icon: TrendingUp, label: "High Volume",   value: stats.highVolume, accent: "var(--green)",  glow: "rgba(34,197,94,0.15)"   },
+                { icon: Shield,     label: "Under 6h Old",  value: stats.fresh,      accent: "var(--amber)",  glow: "rgba(245,166,35,0.15)"  },
+              ].map(({ icon: Icon, label, value, accent, glow }) => (
+                <div key={label} style={{
+                  background: "var(--surface)", border: "1px solid var(--border)",
+                  borderRadius: "10px", padding: "16px 18px",
+                  display: "flex", alignItems: "center", gap: "14px",
+                  transition: "border-color 0.15s, box-shadow 0.15s",
+                }}
+                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = accent; e.currentTarget.style.boxShadow = `0 0 16px ${glow}`; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.boxShadow = "none"; }}
+                >
+                  <div style={{ width: "36px", height: "36px", borderRadius: "8px", background: "var(--bg-2)", border: `1px solid var(--border)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <Icon size={16} color={accent} />
                   </div>
                   <div>
-                    <div style={{ fontSize: "22px", fontWeight: 800, letterSpacing: "-0.03em", color: "#0c0b0a", lineHeight: 1 }}>{value}</div>
-                    <div style={{ fontSize: "11px", color: "#7a756e", marginTop: "2px" }}>{label}</div>
+                    <div className="mono" style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "-0.04em", color: accent, lineHeight: 1 }}>{value}</div>
+                    <div style={{ fontSize: "10px", color: "var(--ink-3)", marginTop: "3px", letterSpacing: "0.04em", textTransform: "uppercase" }}>{label}</div>
                   </div>
                 </div>
               ))}
@@ -125,32 +163,46 @@ export default function Home() {
 
             {/* Chain tabs */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
-              <div style={{ display: "flex", borderBottom: "1px solid #e8e3dc" }}>
+              <div style={{ display: "flex", gap: "4px" }}>
                 {CHAINS.map((c) => (
-                  <button key={c.id} onClick={() => { setChain(c.id); setQuery(""); setSearchInput(""); }}
-                    style={{ padding: "8px 16px 9px", fontSize: "13px", fontWeight: 600, background: "none", border: "none", borderBottom: chain === c.id ? "2px solid #0c0b0a" : "2px solid transparent", color: chain === c.id ? "#0c0b0a" : "#b8b2aa", cursor: "pointer", marginBottom: "-1px", letterSpacing: "-0.01em" }}>
+                  <button key={c.id}
+                    onClick={() => { setChain(c.id); setQuery(""); setSearchInput(""); }}
+                    style={{
+                      padding: "6px 14px", fontSize: "12px", fontWeight: 600,
+                      background: chain === c.id ? "var(--surface-2)" : "transparent",
+                      border: chain === c.id ? "1px solid var(--border-2)" : "1px solid transparent",
+                      borderRadius: "6px", color: chain === c.id ? "var(--ink)" : "var(--ink-3)",
+                      cursor: "pointer", display: "flex", alignItems: "center", gap: "6px",
+                      transition: "all 0.15s", letterSpacing: "0.01em",
+                    }}
+                    onMouseEnter={(e) => { if (chain !== c.id) e.currentTarget.style.color = "var(--ink-2)"; }}
+                    onMouseLeave={(e) => { if (chain !== c.id) e.currentTarget.style.color = "var(--ink-3)"; }}
+                  >
+                    <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: chain === c.id ? c.dot : "var(--ink-4)", display: "inline-block", flexShrink: 0 }} />
                     {c.label}
                   </button>
                 ))}
               </div>
-              <span style={{ fontSize: "12px", color: "#b8b2aa" }}>{tokens.length} launches</span>
+              <span style={{ fontSize: "11px", color: "var(--ink-3)" }} className="mono">
+                {loading ? "scanning…" : `${tokens.length} pairs`}
+              </span>
             </div>
 
-            {/* Grid */}
+            {/* Token grid */}
             {loading ? (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: "12px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px,1fr))", gap: "12px" }}>
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} style={{ height: "190px", background: "white", border: "1px solid #e8e3dc", borderRadius: "12px", opacity: 0.6 }} />
+                  <div key={i} style={{ height: "185px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "12px", opacity: 0.4 + i * 0.05 }} />
                 ))}
               </div>
             ) : tokens.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "80px 20px" }}>
-                <Search size={32} color="#e8e3dc" style={{ margin: "0 auto 12px" }} />
-                <p style={{ fontWeight: 600, fontSize: "15px", color: "#7a756e" }}>No launches found</p>
-                <p style={{ fontSize: "13px", color: "#b8b2aa", marginTop: "4px" }}>Try a different chain or search term</p>
+              <div style={{ textAlign: "center", padding: "80px 20px", color: "var(--ink-3)" }}>
+                <Search size={36} color="var(--border-2)" style={{ margin: "0 auto 14px" }} />
+                <p style={{ fontWeight: 600, fontSize: "15px", color: "var(--ink-2)" }}>No launches found</p>
+                <p style={{ fontSize: "13px", marginTop: "6px" }}>Try a different chain or search term</p>
               </div>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: "12px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px,1fr))", gap: "12px" }}>
                 {tokens.map((token, i) => (
                   <TokenCard key={`${token.pairAddress}-${i}`} token={token} />
                 ))}
@@ -158,8 +210,8 @@ export default function Home() {
             )}
           </div>
 
-          {/* Sidebar */}
-          <div style={{ position: "sticky", top: "80px" }}>
+          {/* ─ Sidebar ─ */}
+          <div style={{ position: "sticky", top: "78px" }}>
             <AgentFeed />
           </div>
 
