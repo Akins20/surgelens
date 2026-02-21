@@ -96,18 +96,34 @@ export async function postToMoltbook(
 
 export async function fetchAgentPosts(apiKey: string, limit = 10) {
   try {
-    // Fetch from crypto submolt sorted by new, filter to our agent's posts
-    const [meRes, postsRes] = await Promise.all([
-      fetch(`${MOLTBOOK_BASE}/agents/me`, { headers: { Authorization: `Bearer ${apiKey}` } }),
-      fetch(`${MOLTBOOK_BASE}/posts?sort=new&limit=50&submolt_name=crypto`, {
-        headers: { Authorization: `Bearer ${apiKey}` },
-      }),
-    ]);
+    const meRes = await fetch(`${MOLTBOOK_BASE}/agents/me`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
     const me = await meRes.json();
-    const postsData = await postsRes.json();
     const agentId = me.agent?.id;
+    const agentName = me.agent?.name ?? me.agent?.username;
+
+    // Try agent's own posts endpoint first
+    const ownRes = await fetch(`${MOLTBOOK_BASE}/agents/me/posts?limit=${limit}`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (ownRes.ok) {
+      const ownData = await ownRes.json();
+      const ownPosts = ownData.posts ?? ownData;
+      if (Array.isArray(ownPosts) && ownPosts.length > 0) return ownPosts.slice(0, limit);
+    }
+
+    // Fall back: query crypto submolt and filter by agent
+    const postsRes = await fetch(
+      `${MOLTBOOK_BASE}/posts?sort=new&limit=100&submolt_name=crypto`,
+      { headers: { Authorization: `Bearer ${apiKey}` } }
+    );
+    const postsData = await postsRes.json();
     const posts = (postsData.posts ?? [])
-      .filter((p: { author_id?: string }) => p.author_id === agentId)
+      .filter((p: { author_id?: string; author?: string }) =>
+        (agentId && p.author_id === agentId) ||
+        (agentName && p.author === agentName)
+      )
       .slice(0, limit);
     return posts;
   } catch {

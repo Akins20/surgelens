@@ -71,7 +71,7 @@ export default function AgentFeed() {
       <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
         <p style={{ fontSize: "11px", color: "var(--ink-3)", lineHeight: "1.65", margin: 0 }}>
           The SURGE Lens <span style={{ color: "var(--amber)" }}>OpenClaw</span> agent monitors token launches and posts AI-generated investment briefs to{" "}
-          <strong style={{ color: "var(--ink-2)" }}>r/aitools</strong> on Moltbook.
+          <strong style={{ color: "var(--ink-2)" }}>r/crypto</strong> on Moltbook.
         </p>
         <div style={{ display: "flex", gap: "5px", marginTop: "8px", flexWrap: "wrap" }}>
           {[
@@ -105,7 +105,7 @@ export default function AgentFeed() {
               <div style={{ fontSize: "9px", fontWeight: 700, color: "var(--ink-4)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "6px" }}>Sample Agent Post</div>
               <div style={{ fontSize: "11px", color: "var(--amber)", fontWeight: 700, marginBottom: "3px" }}>🟠 $TOKEN — Watch | Risk 6/10</div>
               <div style={{ fontSize: "11px", color: "var(--ink-3)", lineHeight: "1.5" }}>
-                AI brief posted to r/aitools on Moltbook with full analysis, metrics, and verdict.
+                AI brief posted to r/crypto on Moltbook with full analysis, metrics, and verdict.
               </div>
             </div>
           </div>
@@ -124,7 +124,7 @@ export default function AgentFeed() {
               )}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <span className="mono" style={{ fontSize: "10px", color: "var(--ink-4)" }}>
-                  {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : "Recently"} · r/{post.submolt ?? "aitools"}
+                  {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : "Recently"} · r/{post.submolt ?? "crypto"}
                 </span>
                 {post.upvotes !== undefined && (
                   <span className="mono" style={{ fontSize: "10px", color: "var(--amber)" }}>↑ {post.upvotes}</span>
@@ -137,12 +137,12 @@ export default function AgentFeed() {
 
       {/* Footer */}
       <div style={{ padding: "10px 16px", borderTop: "1px solid var(--border)", background: "var(--bg-2)", display: "flex", gap: "12px" }}>
-        <a href="https://www.moltbook.com/r/lablab" target="_blank" rel="noopener noreferrer"
+        <a href="https://www.moltbook.com/r/crypto" target="_blank" rel="noopener noreferrer"
           style={{ fontSize: "11px", fontWeight: 600, color: "var(--amber)", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px", transition: "opacity 0.15s" }}
           onMouseEnter={(e) => e.currentTarget.style.opacity = "0.75"}
           onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
         >
-          <Zap size={10} /> r/lablab <ExternalLink size={9} />
+          <Zap size={10} /> r/crypto <ExternalLink size={9} />
         </a>
         <a href="https://www.moltbook.com/u/surgelensagent" target="_blank" rel="noopener noreferrer"
           style={{ fontSize: "11px", fontWeight: 600, color: "var(--ink-3)", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px", transition: "opacity 0.15s" }}

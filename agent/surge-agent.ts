@@ -225,7 +225,7 @@ ${brief.redFlags.length ? `**Red Flags:**\n${brief.redFlags.map((f) => `• ${f}
         "Content-Type": "application/json",
         Authorization: `Bearer ${MOLTBOOK_KEY}`,
       },
-      body: JSON.stringify({ submolt_name: "lablab", title, content }),
+      body: JSON.stringify({ submolt_name: "crypto", title, content }),
     });
 
     if (!res.ok) {
@@ -301,7 +301,7 @@ async function cmdPost() {
   const success = await postToMoltbook(top, brief);
 
   if (success) {
-    console.log("\n✅ Cycle complete. Posted to Moltbook r/lablab.");
+    console.log("\n✅ Cycle complete. Posted to Moltbook r/crypto.");
   } else {
     console.log("\n⚠️  Analysis done but Moltbook post failed.");
   }
