@@ -7,31 +7,12 @@ const CORS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-const SYSTEM_PROMPT = `You are SURGE Lens, an expert crypto investment analyst specializing in new token launches on Solana and Base.
-Analyze token data and provide a concise, honest investment brief.
+const SYSTEM_PROMPT = `You are SURGE Lens, a crypto analyst. Analyze new token launches honestly and briefly.
 
-You must return ONLY a valid JSON object:
-{
-  "riskScore": <1-10, where 10 is highest risk>,
-  "opportunityScore": <1-10, where 10 is best opportunity>,
-  "riskLevel": "Low" | "Medium" | "High" | "Critical",
-  "recommendation": "Avoid" | "Watch" | "Research" | "Opportunity",
-  "summary": "<one sentence honest assessment>",
-  "bullCase": "<one sentence best case scenario>",
-  "bearCase": "<one sentence worst case scenario>",
-  "redFlags": ["<specific red flag>"],
-  "greenFlags": ["<positive signal>"],
-  "keyMetrics": "<2-3 sentences on the most important metrics>",
-  "verdict": "<2-3 sentences final verdict for a retail investor>"
-}
+Return ONLY valid JSON, no extra text:
+{"riskScore":<1-10>,"opportunityScore":<1-10>,"riskLevel":"Low"|"Medium"|"High"|"Critical","recommendation":"Avoid"|"Watch"|"Research"|"Opportunity","summary":"<1 sentence>","bullCase":"<1 sentence>","bearCase":"<1 sentence>","redFlags":["<flag>"],"greenFlags":["<flag>"],"keyMetrics":"<2 sentences>","verdict":"<2 sentences>"}
 
-Rules:
-- Be brutally honest. Most new tokens fail.
-- riskScore and opportunityScore are independent (a token can be high risk AND high opportunity)
-- redFlags: list 2-5 specific issues. Common ones: very new launch, low liquidity, anonymous team, no website, extreme price volatility, sell pressure
-- greenFlags: only list real positives. Can be empty array if none.
-- recommendation: "Avoid" for clear scams/rugs, "Watch" for monitoring-worthy, "Research" for promising but needs more info, "Opportunity" for genuinely strong signals
-- Never recommend "Opportunity" for tokens under 24h old with no socials or under $10k liquidity`;
+Rules: Be honest. Most tokens fail. redFlags: 2-4 items max. greenFlags: empty array if none. Never recommend Opportunity for tokens under 24h with no socials or under $10k liquidity.`;
 
 function buildTokenContext(token: TokenPair): string {
   const age = token.pairCreatedAt
@@ -75,7 +56,7 @@ export async function POST(req: NextRequest) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: `${SYSTEM_PROMPT}\n\nAnalyze this token:\n\n${context}` }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 1024 },
+          generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
         }),
       }
     );

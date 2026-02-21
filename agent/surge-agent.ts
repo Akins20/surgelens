@@ -9,7 +9,38 @@
  *   npx ts-node agent/surge-agent.ts analyze <address>  # Analyze specific token
  */
 
-import { TokenPair, InvestmentBrief } from "../types";
+// Load .env.local for local development
+import { readFileSync } from "fs";
+import { resolve, dirname } from "path";
+import { fileURLToPath } from "url";
+try {
+  const __dirname = dirname(fileURLToPath(import.meta.url));
+  const envPath = resolve(__dirname, "../.env.local");
+  const lines = readFileSync(envPath, "utf8").split("\n");
+  for (const line of lines) {
+    const m = line.match(/^([^#=]+)=(.*)$/);
+    if (m) process.env[m[1].trim()] = m[2].trim();
+  }
+} catch { /* no .env.local — rely on real env vars */ }
+
+// Inline types to avoid ESM resolution issues
+interface TokenPair {
+  chainId: string; dexId: string; url: string; pairAddress: string;
+  baseToken: { address: string; name: string; symbol: string };
+  quoteToken: { address: string; name: string; symbol: string };
+  priceUsd?: string;
+  txns: { h24: { buys: number; sells: number }; [k: string]: { buys: number; sells: number } };
+  volume: { h24: number; [k: string]: number };
+  priceChange: { h24: number; [k: string]: number };
+  liquidity?: { usd: number };
+  fdv?: number; marketCap?: number; pairCreatedAt?: number;
+  info?: { imageUrl?: string; websites?: { url: string }[]; socials?: { type: string; url: string }[] };
+}
+interface InvestmentBrief {
+  riskScore: number; opportunityScore: number; riskLevel: string;
+  recommendation: string; summary: string; bullCase: string; bearCase: string;
+  redFlags: string[]; greenFlags: string[]; keyMetrics: string; verdict: string;
+}
 
 const BASE_URL = process.env.SURGE_LENS_API_URL || "http://localhost:3000";
 const MOLTBOOK_BASE = "https://www.moltbook.com/api/v1";
@@ -75,20 +106,8 @@ async function analyzeToken(token: TokenPair): Promise<InvestmentBrief | null> {
     ? Math.round((Date.now() - token.pairCreatedAt) / 3600000)
     : null;
 
-  const prompt = `You are SURGE Lens, a crypto investment analyst. Analyze this token and return ONLY a JSON object:
-{
-  "riskScore": <1-10>,
-  "opportunityScore": <1-10>,
-  "riskLevel": "Low"|"Medium"|"High"|"Critical",
-  "recommendation": "Avoid"|"Watch"|"Research"|"Opportunity",
-  "summary": "<one sentence>",
-  "bullCase": "<one sentence>",
-  "bearCase": "<one sentence>",
-  "redFlags": ["<flag>"],
-  "greenFlags": ["<flag>"],
-  "keyMetrics": "<2-3 sentences>",
-  "verdict": "<2-3 sentences>"
-}
+  const prompt = `You are SURGE Lens, a crypto analyst. Analyze this token and return ONLY valid JSON, no other text:
+{"riskScore":<1-10>,"opportunityScore":<1-10>,"riskLevel":"Low"|"Medium"|"High"|"Critical","recommendation":"Avoid"|"Watch"|"Research"|"Opportunity","summary":"<1 sentence>","bullCase":"<1 sentence>","bearCase":"<1 sentence>","redFlags":["<flag>"],"greenFlags":["<flag>"],"keyMetrics":"<2 sentences>","verdict":"<2 sentences>"}
 
 Token: $${token.baseToken.symbol} (${token.baseToken.name})
 Chain: ${token.chainId} | DEX: ${token.dexId}
@@ -109,7 +128,7 @@ Has socials: ${token.info?.socials?.length ? "Yes" : "No"}`;
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 1024 },
+          generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
         }),
       }
     );
@@ -118,11 +137,14 @@ Has socials: ${token.info?.socials?.length ? "Yes" : "No"}`;
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
     const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
 
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${JSON.stringify(data)}`);
+
     try {
       return JSON.parse(cleaned);
     } catch {
       const match = cleaned.match(/\{[\s\S]*\}/);
-      return match ? JSON.parse(match[0]) : null;
+      if (!match) throw new Error(`Cannot parse Gemini JSON. Raw text: ${text.slice(0, 300)}`);
+      return JSON.parse(match[0]);
     }
   } catch (err) {
     console.error("Analysis failed:", err);
@@ -177,7 +199,7 @@ ${brief.redFlags.length ? `**Red Flags:**\n${brief.redFlags.map((f) => `• ${f}
         "Content-Type": "application/json",
         Authorization: `Bearer ${MOLTBOOK_KEY}`,
       },
-      body: JSON.stringify({ submolt: "aitools", title, content }),
+      body: JSON.stringify({ submolt_name: "aitools", title, content }),
     });
 
     if (!res.ok) {

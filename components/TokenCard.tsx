@@ -39,6 +39,7 @@ function ScoreBar({ score, color }: { score: number; color: string }) {
 export default function TokenCard({ token }: Props) {
   const [brief, setBrief] = useState<InvestmentBrief | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [posting, setPosting] = useState(false);
   const [posted, setPosted] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -53,6 +54,7 @@ export default function TokenCard({ token }: Props) {
   async function analyze() {
     if (brief) { setExpanded(!expanded); return; }
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
@@ -60,9 +62,14 @@ export default function TokenCard({ token }: Props) {
         body: JSON.stringify({ token }),
       });
       const data = await res.json();
-      if (data.brief) { setBrief(data.brief); setExpanded(true); }
+      if (data.brief) {
+        setBrief(data.brief);
+        setExpanded(true);
+      } else {
+        setError(data.error ?? "Analysis failed — try again");
+      }
     } catch {
-      // silent fail
+      setError("Network error — check your connection");
     } finally {
       setLoading(false);
     }
@@ -193,6 +200,13 @@ export default function TokenCard({ token }: Props) {
         </div>
       )}
 
+      {/* Error state */}
+      {error && (
+        <div style={{ padding: "8px 16px", borderTop: "1px solid #f0ede8", background: "#fdf1ee" }}>
+          <p style={{ fontSize: "11px", color: "#b82c1a", margin: 0 }}>✕ {error}</p>
+        </div>
+      )}
+
       {/* Action footer */}
       <div style={{ padding: "10px 16px", borderTop: "1px solid #f0ede8", background: "#faf9f7", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", gap: "6px" }}>
@@ -204,9 +218,11 @@ export default function TokenCard({ token }: Props) {
           </span>
         </div>
         <button onClick={analyze} disabled={loading}
-          style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", fontSize: "11px", fontWeight: 700, background: brief ? (expanded ? "#f0ede8" : "#0c0b0a") : "#0c0b0a", color: brief ? (expanded ? "#7a756e" : "white") : "white", border: "none", borderRadius: "6px", cursor: loading ? "default" : "pointer", letterSpacing: "-0.01em" }}>
+          style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", fontSize: "11px", fontWeight: 700, background: error ? "#b82c1a" : brief ? (expanded ? "#f0ede8" : "#0c0b0a") : "#0c0b0a", color: error ? "white" : brief ? (expanded ? "#7a756e" : "white") : "white", border: "none", borderRadius: "6px", cursor: loading ? "default" : "pointer", letterSpacing: "-0.01em" }}>
           {loading ? (
             <><div style={{ width: "10px", height: "10px", border: "1.5px solid rgba(255,255,255,0.4)", borderTop: "1.5px solid white", borderRadius: "50%" }} className="animate-spin" /> Analyzing…</>
+          ) : error ? (
+            <><Zap size={10} /> Retry</>
           ) : brief ? (
             expanded ? "Hide Brief" : "Show Brief"
           ) : (

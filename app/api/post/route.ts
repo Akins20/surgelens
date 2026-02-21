@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
         "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        submolt: "aitools",
+        submolt_name: "aitools",
         title,
         content,
       }),
