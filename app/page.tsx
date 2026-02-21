@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Search, RefreshCw, Zap, TrendingUp, Shield, Activity } from "lucide-react";
 import TokenCard from "@/components/TokenCard";
 import AgentFeed from "@/components/AgentFeed";
+import Watchlist, { useWatchlist } from "@/components/Watchlist";
 import { TokenPair } from "@/types";
 
 const CHAINS = [
@@ -19,6 +20,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const { watched, toggle, isWatched, remove } = useWatchlist();
 
   const fetchTokens = useCallback(async (c: string, q: string) => {
     setLoading(true);
@@ -204,7 +206,7 @@ export default function Home() {
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px,1fr))", gap: "12px" }}>
                 {tokens.map((token, i) => (
-                  <TokenCard key={`${token.pairAddress}-${i}`} token={token} />
+                  <TokenCard key={`${token.pairAddress}-${i}`} token={token} isWatched={isWatched(token)} onWatchToggle={() => toggle(token)} />
                 ))}
               </div>
             )}
@@ -212,6 +214,7 @@ export default function Home() {
 
           {/* ─ Sidebar ─ */}
           <div style={{ position: "sticky", top: "78px" }}>
+            <Watchlist watched={watched} onRemove={remove} />
             <AgentFeed />
           </div>
 

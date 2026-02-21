@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { ExternalLink, Zap, TrendingUp, TrendingDown, Clock, AlertTriangle, CheckCircle, Eye, XCircle, Send } from "lucide-react";
 import { TokenPair, InvestmentBrief } from "@/types";
+import { WatchButton } from "./Watchlist";
 
-interface Props { token: TokenPair; }
+interface Props { token: TokenPair; isWatched?: boolean; onWatchToggle?: () => void; }
 
 const REC_CONFIG = {
   Avoid:       { color: "#ef4444", bg: "rgba(239,68,68,0.1)",   border: "rgba(239,68,68,0.25)",   Icon: XCircle,     label: "AVOID"       },
@@ -36,7 +37,7 @@ function ScoreBar({ score, color }: { score: number; color: string }) {
   );
 }
 
-export default function TokenCard({ token }: Props) {
+export default function TokenCard({ token, isWatched = false, onWatchToggle }: Props) {
   const [brief, setBrief]     = useState<InvestmentBrief | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
@@ -143,7 +144,8 @@ export default function TokenCard({ token }: Props) {
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
+            {onWatchToggle && <WatchButton token={token} isWatched={isWatched} onToggle={onWatchToggle} />}
             {age && (
               <span className="mono" style={{ fontSize: "10px", display: "flex", alignItems: "center", gap: "3px", color: "var(--ink-3)", background: "var(--bg-2)", padding: "2px 6px", borderRadius: "4px", border: "1px solid var(--border)" }}>
                 <Clock size={9} /> {formatAge(age)}

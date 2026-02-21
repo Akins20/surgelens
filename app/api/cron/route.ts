@@ -131,7 +131,7 @@ ${brief.redFlags.length ? `**Red Flags:**\n${brief.redFlags.map((f) => `• ${f}
     const res = await fetch(`${MOLTBOOK_BASE}/posts`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ submolt_name: "aitools", title, content }),
+      body: JSON.stringify({ submolt_name: "lablab", title, content }),
     });
     if (!res.ok) return null;
     const post = await res.json();

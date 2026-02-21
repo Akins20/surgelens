@@ -199,7 +199,7 @@ ${brief.redFlags.length ? `**Red Flags:**\n${brief.redFlags.map((f) => `• ${f}
         "Content-Type": "application/json",
         Authorization: `Bearer ${MOLTBOOK_KEY}`,
       },
-      body: JSON.stringify({ submolt_name: "aitools", title, content }),
+      body: JSON.stringify({ submolt_name: "lablab", title, content }),
     });
 
     if (!res.ok) {

@@ -136,13 +136,20 @@ export default function AgentFeed() {
       </div>
 
       {/* Footer */}
-      <div style={{ padding: "10px 16px", borderTop: "1px solid var(--border)", background: "var(--bg-2)" }}>
-        <a href="https://www.moltbook.com/u/surgelensagent" target="_blank" rel="noopener noreferrer"
-          style={{ fontSize: "11px", fontWeight: 600, color: "var(--amber)", textDecoration: "none", display: "flex", alignItems: "center", gap: "5px", transition: "opacity 0.15s" }}
+      <div style={{ padding: "10px 16px", borderTop: "1px solid var(--border)", background: "var(--bg-2)", display: "flex", gap: "12px" }}>
+        <a href="https://www.moltbook.com/r/lablab" target="_blank" rel="noopener noreferrer"
+          style={{ fontSize: "11px", fontWeight: 600, color: "var(--amber)", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px", transition: "opacity 0.15s" }}
           onMouseEnter={(e) => e.currentTarget.style.opacity = "0.75"}
           onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
         >
-          <Zap size={10} /> View @surgelensagent on Moltbook <ExternalLink size={9} />
+          <Zap size={10} /> r/lablab <ExternalLink size={9} />
+        </a>
+        <a href="https://www.moltbook.com/u/surgelensagent" target="_blank" rel="noopener noreferrer"
+          style={{ fontSize: "11px", fontWeight: 600, color: "var(--ink-3)", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px", transition: "opacity 0.15s" }}
+          onMouseEnter={(e) => e.currentTarget.style.opacity = "0.75"}
+          onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
+        >
+          @surgelensagent <ExternalLink size={9} />
         </a>
       </div>
     </div>
