@@ -127,7 +127,14 @@ ${brief.redFlags.length ? `**Red Flags:**\n${brief.redFlags.map((f) => `• ${f}
 *Autonomous analysis by SURGE Lens AI Agent | surgelens.vercel.app*
 #SURGE #DeFi #AI #SURGELens #TokenAnalysis`;
 
+  // Post to crypto for token analysis audience
   const result = await moltPost(key, title, content, "crypto");
+
+  // Also post a brief to openclaw-explorers for hackathon visibility
+  const ocTitle = `${emoji} SURGE Lens spotted $${token.baseToken.symbol} — ${brief.recommendation} | OpenClaw Agent Brief`;
+  const ocContent = `**SURGE Lens** — OpenClaw autonomous agent brief\n\n${recEmoji} **${brief.recommendation}** | Risk ${brief.riskScore}/10 | Opp ${brief.opportunityScore}/10\n\n${brief.summary}\n\n**Verdict:** ${brief.verdict}\n\n*SURGE Lens scans token launches every hour using Gemini AI and posts investment briefs autonomously. Built for the SURGE × OpenClaw Hackathon.*\n#OpenClaw #SURGE #SURGELens`;
+  await moltPost(key, ocTitle, ocContent, "openclaw-explorers").catch(() => null);
+
   return result.success ? (result.id ?? "ok") : null;
 }
 

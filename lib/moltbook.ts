@@ -113,16 +113,24 @@ export async function fetchAgentPosts(apiKey: string, limit = 10) {
       if (Array.isArray(ownPosts) && ownPosts.length > 0) return ownPosts.slice(0, limit);
     }
 
-    // Fall back: query crypto submolt and filter by agent
-    const postsRes = await fetch(
-      `${MOLTBOOK_BASE}/posts?sort=new&limit=100&submolt_name=crypto`,
-      { headers: { Authorization: `Bearer ${apiKey}` } }
-    );
-    const postsData = await postsRes.json();
-    const posts = (postsData.posts ?? [])
+    // Fall back: query both relevant submolts and filter by agent
+    const [cryptoRes, ocRes] = await Promise.all([
+      fetch(`${MOLTBOOK_BASE}/posts?sort=new&limit=100&submolt_name=crypto`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      }),
+      fetch(`${MOLTBOOK_BASE}/posts?sort=new&limit=50&submolt_name=openclaw-explorers`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      }),
+    ]);
+    const [cryptoData, ocData] = await Promise.all([cryptoRes.json(), ocRes.json()]);
+    const allPosts = [...(cryptoData.posts ?? []), ...(ocData.posts ?? [])];
+    const posts = allPosts
       .filter((p: { author_id?: string; author?: string }) =>
         (agentId && p.author_id === agentId) ||
         (agentName && p.author === agentName)
+      )
+      .sort((a: { created_at?: string }, b: { created_at?: string }) =>
+        new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()
       )
       .slice(0, limit);
     return posts;
